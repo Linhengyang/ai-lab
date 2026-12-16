@@ -15,6 +15,7 @@ import typing as t
 # 若下游的处理消费能力跟不上, 那么就会使得 item 大量积压在内存中, 造成内存爆炸. 即 同步for-loop不作任何协调暂停
 # 真正的背压设计只存在在 asyncio, RxPy, Streams 和 kafka-like queue. 这里提供一个可以pending for-loop消费的同步流式处理
 
+# 在 python3.14 executor.map() 开始有 buffersize 参数，这提供了类似能力
 
 def stream_parallel_process_with_pending(
     executor: ProcessPoolExecutor|ThreadPoolExecutor,
