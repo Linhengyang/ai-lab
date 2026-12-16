@@ -43,7 +43,7 @@ class gpt2Tokenizer(mpbufferBBPE_u16Tokenizer):
 
     '''
     original BBPE Tokenizer 包含 _merge_ranks: L_ID, R_ID --> merged_ID 用于编码, 和 _vocab/special_tokens: ID --> bytes 用于解码
-    gpt BBPE TOkenizer 包含 merges: L_b2u_mapped_chars, R_b2u_mapped_chars --> rank, 和 encoder: b2u_mapped_chars --> ID. encoder 包含 special_tokens
+    gpt BBPE Tokenizer 包含 merges: L_b2u_mapped_chars, R_b2u_mapped_chars --> rank, 和 encoder: b2u_mapped_chars --> ID. encoder 包含 special_tokens
     使用 merges 用于编码(改写 original BBPE 的 _encode_chunk), 使用 encoder 构建 decoder: ID --> b2u_mapped_chars 用于解码
 
     original 的 _merge_ranks / gpt 的 merges 是等价的: 都是 bytes merge by frequency 的结果. 故 _vocab+special_tokens / encoder 在 ID >= 256 部分也等价

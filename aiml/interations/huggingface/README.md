@@ -58,7 +58,7 @@ huggingface:
 ['wte.weight',
  'wpe.weight',
 
- o --> 11
+ 0 --> 11
     'h.0.ln_1.weight', 'h.0.ln_1.bias',
     'h.0.attn.bias',                                        ---> 这个是 casual 下三角, 是陈年旧设计. 现代用 动态生成 or 缓存但不保存的 casual_mask 替代, 甚至把因果融合进算子里
     'h.0.attn.c_attn.weight', 'h.0.attn.c_attn.bias',       ---> c_代表 conv1d, 是陈年旧设计. 与 linear(out_dim, in_dim) 是转置的关系
