@@ -4,9 +4,6 @@ import pyarrow.parquet as pq
 import pyarrow as pa
 
 
-
-
-
 def yield_parquet_batch(file_path: str, batch_size: int, columns: t.List[str]|None=None):
     """
     从 Parquet 文件中分批读取数据。
@@ -26,8 +23,6 @@ def yield_parquet_batch(file_path: str, batch_size: int, columns: t.List[str]|No
     parquet_file = pq.ParquetFile(file_path)
     for batch in parquet_file.iter_batches(batch_size=batch_size, columns=columns):
         yield batch
-
-
 
 
 def build_pa_table_from_row(row_data:t.List, schema):
@@ -65,8 +60,6 @@ def build_pa_table_from_row(row_data:t.List, schema):
     return pa.Table.from_arrays(col_data, schema=schema)
 
 
-
-
 def build_pa_table(data:t.List|t.Dict, schema):
     if isinstance(data, list):
         pa_table = build_pa_table_from_row(data, schema)
@@ -75,11 +68,6 @@ def build_pa_table(data:t.List|t.Dict, schema):
     else:
         raise TypeError(f'data should be list for row_data, or dict for column_data.')
     return pa_table
-
-
-
-
-
 
 
 def concate_parquet_files(files, concat_path, clean=True, row_group_size=None):
@@ -96,9 +84,6 @@ def concate_parquet_files(files, concat_path, clean=True, row_group_size=None):
             os.remove(f)
 
 
-
-
-
 def serialize_pa_batch(batch: pa.RecordBatch) -> bytes:
     sink = pa.BufferOutputStream()
     writer = pa.ipc.RecordBatchStreamWriter(sink, batch.schema)
@@ -107,60 +92,9 @@ def serialize_pa_batch(batch: pa.RecordBatch) -> bytes:
     return sink.getvalue()
 
 
-
-
-
-
 def deserialize_pa_batch(buf: bytes) -> pa.RecordBatch:
     reader = pa.ipc.RecordBatchStreamReader(buf)
     return reader.read_next_batch()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

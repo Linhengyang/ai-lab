@@ -1,14 +1,20 @@
 # sharding.py
-# parquet大文件并行处理是刚需, pq.parquetFile对象既不可序列化（无法多进程分发），又线程不安全（无法多线程共享）.
-# sharding分片之后, 即可以作为独立的parquet文件, 又可以放一起作为pq.dataset。前者可以多进程读取pq文件, 后者可以多线程读取fragment
-
-
 import os
 import typing as t
+
+
+
+
+
+
+# ============ sharding parquet ============
+
+# parquet大文件并行处理是刚需, pq.parquetFile对象既不可序列化（无法多进程分发），又线程不安全（无法多线程共享）.
+# sharding分片之后, 即可以作为独立的parquet文件, 又可以放一起作为pq.dataset。前者可以多进程读取pq文件, 后者可以多线程读取fragment
 import pyarrow.parquet as pq
 import pyarrow as pa
 from pyarrow import dataset as ds
-from ..file_utils.remove import clean_folder
+from .filesystem import clean_folder
 
 
 def conformity_schema(pq_files: t.List[str]) -> pa.Schema:

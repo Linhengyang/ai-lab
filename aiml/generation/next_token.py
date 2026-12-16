@@ -25,8 +25,3 @@ def next_token_topk(
 #TODO
 def next_token_topp():
     pass
-
-
-#TODO
-def beam_search():
-    pass
