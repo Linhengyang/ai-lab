@@ -27,7 +27,7 @@ class RandomGenerator:
         return self.candidates[self.i - 1]
 
 
-class NegativeSampling:
+class NegativeSampler:
     def __init__(self, population: list, sampling_weights: list, inflation_size: int, cache_size: int = 10000):
         self.population = population
         self.sampling_weights = sampling_weights
