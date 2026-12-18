@@ -2,7 +2,7 @@ import time
 import numpy as np
 
 
-class Timer:  #@save
+class Timer:
     """Record multiple running times."""
     def __init__(self):
         self.times = []
