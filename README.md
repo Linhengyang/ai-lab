@@ -42,6 +42,103 @@
 | third_party | 外部 | （无，外部源码） | — | 直接复制进库的外部源码；仅 integrations 引入 |
 | 外部环境包 | 外部 | （无，外部环境） | — | torch/vllm/transformers/sglang/megatron/deepspeed；import 式；仅 aiml/inference/training 可选 |
 
+## 依赖图（Mermaid）
+
+```mermaid
+graph TD
+  subgraph L6["层6 顶层报告 / 结论"]
+    BENCH["benchmarks<br/>(性能报告)"]
+    EXP["experiments<br/>(实现报告)"]
+    DOCS["docs<br/>(文档)"]
+    TESTS["tests<br/>(所有代码的测试)"]
+  end
+
+  subgraph L5["层5 完整应用与服务"]
+    APPS["applications<br/>(解决实际问题的完整应用)"]
+    SVCS["services<br/>(applications 对外提供的服务)"]
+  end
+
+  subgraph L4["层4 参考实现与辅助（同完成度）"]
+    IMPL["implementations<br/>(论文/模型/算法端到端参考实现)"]
+    TOOLS["tools<br/>(工程辅助, 如 profiling)"]
+    SCRIPTS["scripts<br/>(独立脚本)"]
+  end
+
+  subgraph L3["层3 集成适配"]
+    INTEG["integrations<br/>(与外部代码/标准的兼容适配)"]
+  end
+
+  subgraph L2["层2 核心能力（两两互不依赖）"]
+    DATAKIT["datakit"]
+    AIML["aiml"]
+    INFER["inference"]
+    TRAIN["training"]
+  end
+
+  subgraph L1["层1 基础（可被所有其他目录引用）"]
+    COMMON["common<br/>(通用计算基础设施;<br/>外部仅 stdlib + numpy)"]
+    NEB["native / ext / build<br/>(C++/Rust 源码 + .so 产物<br/>+ py 类型提示/包管理)"]
+  end
+
+  subgraph EXT["外部"]
+    TP["third_party<br/>(复制进库的外部源码)"]
+    ENV["外部环境包 (import 式)<br/>torch / vllm / transformers<br/>sglang / megatron / deepspeed"]
+  end
+
+  %% 层6 -> 层5
+  BENCH --> APPS
+  BENCH --> SVCS
+  EXP --> APPS
+  EXP --> SVCS
+  DOCS --> APPS
+  DOCS --> SVCS
+  TESTS --> APPS
+  TESTS --> SVCS
+  %% 层6 可调用辅助工具（跨层, 辅助性）
+  BENCH -.-> TOOLS
+  BENCH -.-> SCRIPTS
+  EXP -.-> TOOLS
+  EXP -.-> SCRIPTS
+  DOCS -.-> TOOLS
+  DOCS -.-> SCRIPTS
+  TESTS -.-> TOOLS
+  TESTS -.-> SCRIPTS
+
+  %% 层5 内部 + 层5 -> 层4
+  SVCS --> APPS
+  APPS --> IMPL
+  SVCS --> IMPL
+
+  %% 层4 内部 + 层4 -> 层3
+  TOOLS --> IMPL
+  SCRIPTS --> IMPL
+  IMPL --> INTEG
+
+  %% 层3 -> 层2 + 外部源码
+  INTEG --> DATAKIT
+  INTEG --> AIML
+  INTEG --> INFER
+  INTEG --> TRAIN
+  INTEG --> TP
+
+  %% 层2 -> 层1
+  DATAKIT --> COMMON
+  DATAKIT --> NEB
+  AIML --> COMMON
+  AIML --> NEB
+  INFER --> COMMON
+  INFER --> NEB
+  TRAIN --> COMMON
+  TRAIN --> NEB
+  %% 层2 可选环境依赖
+  AIML -.-> ENV
+  INFER -.-> ENV
+  TRAIN -.-> ENV
+
+  %% 层1 内部
+  COMMON --> NEB
+```
+
 ## 约束（防循环依赖 / 支持独立打包）
 
 1. **单向分层**：依赖只允许向下（或同层内指定的单向边），禁止向上 / 反向边，保证 DAG、无循环。
