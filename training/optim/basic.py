@@ -17,7 +17,7 @@
 
 # step规范:
 # 1. 必须使用 torch.no_grad() 装饰: 防止在 grad 计算中构建计算图
-# 2. 支持可选的 closure 参数: closure 应该是一个 None or 无参的返回 loss 的函数. 当执行 closure not None 的 step 时,
+# 2. 支持可选的 closure 参数: closure 应该是 None or 一个无参的返回 loss 的函数. 当执行 closure not None 的 step 时,
 #    应该打开 torch.enable_grad(), 使用 closure 返回 带梯度的 loss(以用于 L-BFGS 等二阶优化器):
 #    if closure is not None:
 #       with torch.enable_grad():
@@ -65,7 +65,7 @@ class SGD(Optimizer):
                 if p.grad is not None:
                     grad = p.grad
                     if group['weight_decay'] != 0: # 如果有 weight_decay, SGD 的做法是加到 梯度上
-                        # 不希望污染 梯度自身, 因为可能其他地方还要用梯度, 所以用 .add 方法   .add 会分配新内存返回新的对象, 不改变 p.grad 和 p
+                        # 不希望污染 梯度自身, 因为可能其他地方还要用梯度, 所以用 .add 方法  -->  方法 .add 会分配新内存返回新的对象, 不改变 p.grad 和 p
                         grad = grad.add(p, alpha=group['weight_decay']) # grad_ = grad + wd * weight
                     
                     state = self.state[p] # 拿出 p 对应的状态

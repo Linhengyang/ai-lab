@@ -1,67 +1,54 @@
-# repo skeleton  
-## Execute Note:  
-* a `__init__.py` file shows that the package imports all from underlying modules.  
-* always run `python -B xxx.py` file under `aiml` directory in case of relative importing  
-* always check ideas in `experiment.ipynb`, test code chunk in `test.py`
-* after successful tests, wrap code chunk to `_jobs.py` under `src/projects/xxxx`
-* invoke function from `_jobs.py` to `main.py`, run `main.py` for official execution
+# ai-lab 目录依赖关系图
 
-## src:
-* core(torch code):
-    * layers:&nbsp;&nbsp;basic layers   
-    * blocks:&nbsp;&nbsp;network blocks   
-    * models:&nbsp;&nbsp;complete network   
-    * loss:&nbsp;&nbsp;customized useful loss functions  
-    * optim:&nbsp;&nbsp;customized optimizers 
-    * data:&nbsp;&nbsp;data process  
-    * evaluation:&nbsp;&nbsp;evaluation tools  
-    * ...
-* kits:  
-    * huggingface:  &nbsp;&nbsp;utilities for adapting huggingface-style to self-developed
-    * ...
-* lib:  
-    * share: &nbsp;&nbsp;shared cpp headers & files  
-    * tokenizer:  &nbsp;&nbsp;cpp & cython files to boost tokenizer bpe train  
-* utils:
-    * text:&nbsp;&nbsp;tokenzier, preprocess, etc   
-    * image:&nbsp;&nbsp;image related   
-    * parquet:&nbsp;&nbsp;parquet format related   
-    * ...
-* projects:
-    * gpt2:   
-    * bert:   
-    * transformer:   
-    * ...
-* apps:
-    * rag:   
-    * bpe_build:
-    * ...
+> 约定：`A → B` 表示 **A 依赖 B**（箭头指向被依赖方）。
+> 本表只列**显式依赖**（同层单向依赖 + 对直接下层的依赖 + 外部依赖）。**跨层（跳层）依赖是隐式的、不言自证的**：
+> 只要保证了对直接下层的依赖，向下任意层的直接使用即自然成立，无需列出，也不视为违规。
+> 例：`implementations` 只列 `→ integrations`，但它可以直接使用 `datakit` / `aiml` / `native` / `common`。
 
-## Work Note:
+## 分层总览
 
-the online working space must contain following directories:  
-* `aiml`: `git clone https://github.com/Linhengyang/aiml.git`
-* `model`: consisting directory named by the `proj_name` -- save trained params
-* `log`: consisting directory named by the `proj_name`  -- save logs
+| 层 | 目录 | 定位 |
+|---|---|---|
+| 层6 | benchmarks、experiments、docs、tests | 顶层报告 / 结论（性能报告、实现报告、文档、测试） |
+| 层5 | applications、services | 完整应用与对外服务 |
+| 层4 | implementations、tools、scripts | 端到端参考实现 + 工程辅助 / 独立脚本（同完成度） |
+| 层3 | integrations | 与外部代码 / 标准的兼容适配 |
+| 层2 | datakit、aiml、inference、training | 核心能力（两两互不依赖） |
+| 层1 | common、native/ext/build | 通用基础（可被所有其他目录引用） |
+| 外部 | third_party、外部环境包 | 复制源码 / import 式环境 |
 
+层链：层6 → 层5 → 层4 → 层3 → 层2 → 层1。
 
-also recommend to have:
-* `artifact`: -- to save useful outputs
-* `tmp`: -- temporary results to be deleted safely
-* `cache`: -- to save files may be saved or not
+## 依赖邻接表
 
-set env:
-* `PYTHONPATH`: -- add absolute path of `{path}/{to}/aiml/bin`, e.g.  
-`source env.sh` where `env.sh` like following:
-```
-cd ./aiml
-export PYTHONPATH=$(pwd)/bin:$PYTHONPATH
-```
-or use python(usually in `ext.{package}.__init__.py`) like following:
-```
-import sys
-_bin_dir = os.path.join(os.path.dirname(__file__), '../../bin')
-_bin_dir = os.path.abspath(_bin_dir)
-if _bin_dir not in sys.path:
-    sys.path.insert(0, _bin_dir)
-```
+| 目录 | 层 | 直接依赖（显式） | 可选 / 辅助依赖 | 备注 |
+|---|---|---|---|---|
+| benchmarks | 层6 | applications、services | tools、scripts | 性能报告；其余各层隐式可达 |
+| experiments | 层6 | applications、services | tools、scripts | 实现报告；其余各层隐式可达 |
+| docs | 层6 | applications、services | tools、scripts | 文档；其余各层隐式可达 |
+| tests | 层6 | applications、services | tools、scripts | 所有代码的测试；其余各层隐式可达 |
+| services | 层5 | applications、implementations | — | 实现 applications 对外服务；`services → applications` 单向 |
+| applications | 层5 | implementations | — | 解决实际问题的完整应用（rag、harness plugin 等） |
+| implementations | 层4 | integrations | — | 论文/模型/算法端到端参考实现；核心层 / 层1 隐式可达 |
+| tools | 层4 | implementations | — | 工程辅助（profiling 等）；与 scripts 互不依赖 |
+| scripts | 层4 | implementations | — | 独立脚本；与 tools 互不依赖 |
+| integrations | 层3 | datakit、aiml、inference、training、third_party | — | 本库与外部代码/标准的兼容适配 |
+| datakit | 层2 | common、native/ext/build | — | 无环境依赖 |
+| aiml | 层2 | common、native/ext/build | 外部环境包 | 与 datakit/inference/training 互不依赖 |
+| inference | 层2 | common、native/ext/build | 外部环境包 | 与 datakit/aiml/training 互不依赖 |
+| training | 层2 | common、native/ext/build | 外部环境包 | 与 datakit/aiml/inference 互不依赖 |
+| common | 层1 | native/ext/build | — | 通用计算基础设施；外部仅 stdlib + numpy |
+| native/ext/build | 层1 | （无） | — | 基础；native(C++/Rust 源码)→build(.so)→ext(py 提示/包管理) 绑定深、合并表示 |
+| third_party | 外部 | （无，外部源码） | — | 直接复制进库的外部源码；仅 integrations 引入 |
+| 外部环境包 | 外部 | （无，外部环境） | — | torch/vllm/transformers/sglang/megatron/deepspeed；import 式；仅 aiml/inference/training 可选 |
+
+## 约束（防循环依赖 / 支持独立打包）
+
+1. **单向分层**：依赖只允许向下（或同层内指定的单向边），禁止向上 / 反向边，保证 DAG、无循环。
+2. **层1 通用基础**：`common` 与 `native/ext/build` 组成层1，可被所有其他目录引用；`common → native/ext/build`。
+3. **层2 互不依赖**：`datakit`、`aiml`、`inference`、`training` 两两之间无依赖，只依赖层1（及可选环境包）。
+4. **层4 辅助互不依赖**：`tools` 与 `scripts` 互不依赖，均只依赖 `implementations`。
+5. **层5 单向**：`services → applications`，反向禁止。
+6. **跨层隐式**：跳层的直接使用（如 implementations→datakit/aiml/native/common）无需列出，由对直接下层的依赖传递保证。
+7. **两类外部依赖严格区分**：`third_party` 为复制进库的外部**源码**（仅 integrations 引入）；外部环境包为 pip/import 式**环境**（仅 aiml/inference/training 可选）。
+8. **独立打包**：任一目录 / 层可沿其依赖闭包独立发布；层1 最先可独立，向上逐层叠加，互不反向牵连。
